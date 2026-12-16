@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dusk duel 도트 격투</title>
+<meta name="claude:search" content="An original 2D pixel-art platform fighting game set on dusk rooftops. Pick a sword fighter with a red scarf or a spear fighter and battle the CPU, a second local player, or a training dummy using combos, skills and a super move. Keyframed motions are drawn as pixel sprites with slash trails, hit sparks and floating platforms. Similar to arcade versus fighters and platform brawlers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1c0b1a;--ink:#f6e7d8;--mute:#cfa9b8;--panel:#2a0f24;--line:#4a1a3c;--acc:#ff5a36;--gold:#ffd15c;--sky:#9fe7ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{word-break:keep-all;font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+button{font:inherit;font-family:"Do Hyeon",system-ui,sans-serif;font-size:18px;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:6px;min-height:44px;padding:6px 16px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--gold);color:#1c0b1a}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 20px;padding-block:20px 14px}
+h1{font:700 clamp(32px,6vw,48px)/1.05 "Silkscreen",monospace;margin:0;color:var(--ink)}
+h1+p{margin:4px 0 0;color:var(--mute);font-family:"Do Hyeon",sans-serif;font-size:19px}
+.tools{display:flex;gap:8px}
+.tools button{font-size:16px;min-height:40px;padding:4px 12px}
+#stage{position:relative;width:100%;aspect-ratio:16/9;background:#160a14;border:3px solid #160a14;outline:2px solid var(--line);border-radius:4px;overflow:hidden}
+#cv{display:block;width:100%;height:100%;image-rendering:pixelated}
+.ov{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px}
+.ov[hidden]{display:none}
+#menu{justify-content:flex-end;background:linear-gradient(transparent 35%,rgba(22,10,20,.85))}
+#menu .logo{font:700 clamp(28px,7vw,64px)/1 "Silkscreen",monospace;color:#fff;text-shadow:3px 3px 0 #160a14,-2px -2px 0 #160a14,0 0 0 #000;margin:0 0 auto;padding-top:6%}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.big{font-size:22px;padding:8px 22px;background:#160a14}
+.big.main{background:var(--acc);color:#1c0b1a;border-color:var(--gold)}
+#sel,#pause,#end{background:rgba(22,10,20,.9)}
+#sel{justify-content:flex-start}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:12px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:8px;text-align:center}
+.card canvas{width:100%;aspect-ratio:3/2;image-rendering:pixelated;display:block;border-radius:3px}
+.card b{display:block;font:22px/1.2 "Do Hyeon",sans-serif;margin-top:4px}
+.card span{color:var(--mute);font-size:14px}
+.card .mv{display:block;color:var(--gold);font-family:"Do Hyeon",sans-serif;font-size:16px;min-height:1.4em}
+.pick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}
+.pick>span{font:20px "Do Hyeon",sans-serif;color:var(--mute);text-align:right}
+.pick .row{justify-content:flex-start}
+label.chk{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--mute)}
+#end p,#pause p{font:clamp(26px,5vw,40px)/1.1 "Do Hyeon",sans-serif;margin:0}
+#touch{display:none;justify-content:space-between;gap:16px;padding:14px 0 4px;user-select:none;-webkit-user-select:none;touch-action:none}
+@media (hover:none) and (pointer:coarse){#touch{display:flex}}
+@media(max-width:700px){#stage.panel{aspect-ratio:auto}#stage.panel #cv{display:none}#stage.panel .ov{position:static;padding:18px 12px}}
+.dpad{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(3,52px);gap:4px}
+.dpad button:nth-child(1){grid-area:1/2}.dpad button:nth-child(2){grid-area:2/1}.dpad button:nth-child(3){grid-area:2/3}.dpad button:nth-child(4){grid-area:3/2}
+.acts{display:grid;grid-template-columns:repeat(2,76px);gap:8px;align-content:center}
+#touch button{padding:0;font-size:18px;touch-action:none}
+#touch button.on{background:var(--acc);color:#1c0b1a}
+.info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;padding-block:26px 40px}
+@media(max-width:760px){.info{grid-template-columns:minmax(0,1fr)}}
+h2{font:26px/1.1 "Do Hyeon",sans-serif;margin:0 0 10px;color:var(--gold)}
+h3{font:22px/1.2 "Do Hyeon",sans-serif;margin:0 0 6px}
+h3 small{font:15px system-ui,sans-serif;color:var(--mute);margin-left:6px}
+kbd{font:13px/1 "Silkscreen",monospace;background:#160a14;border:1px solid var(--line);border-bottom-width:3px;border-radius:4px;padding:4px 6px;white-space:nowrap;color:var(--ink)}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px 14px;align-items:center;font-size:15px}
+.keys .h{color:var(--mute);font-size:14px}
+#moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+#moves ul{list-style:none;margin:0;padding:0}
+#moves li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.note{color:var(--mute);font-size:14px;margin:12px 0 0}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>DUSK DUEL</h1><p>황혼의 지붕 위, 도트로 그린 플랫폼 격투</p></div>
+    <div class="tools"><button id="pauseBtn">일시정지</button><button id="mute" aria-pressed="false">소리 켜짐</button></div>
+  </header>
+
+  <div id="stage">
+    <canvas id="cv" width="960" height="540" tabindex="0" aria-label="게임 화면"></canvas>
+    <div id="menu" class="ov">
+      <p class="logo">DUSK DUEL</p>
+      <div class="row">
+        <button class="big main" data-mode="cpu">1P vs CPU</button>
+        <button class="big" data-mode="2p">2P 대전</button>
+        <button class="big" data-mode="train">연습 모드</button>
+      </div>
+    </div>
+    <div id="sel" class="ov" hidden>
+      <div class="cards">
+        <div class="card"><canvas data-pv="kai" width="96" height="64"></canvas><b>카이</b><span>진홍 머플러의 검객 · 빠른 연속기</span><em class="mv"></em></div>
+        <div class="card"><canvas data-pv="sera" width="96" height="64"></canvas><b>세라</b><span>하늘빛 창술사 · 긴 사거리</span><em class="mv"></em></div>
+      </div>
+      <div class="pick">
+        <span>1P</span><div class="row"><button data-pick="p1" data-c="kai">카이</button><button data-pick="p1" data-c="sera">세라</button></div>
+        <span id="p2lab">CPU</span><div class="row"><button data-pick="p2" data-c="kai">카이</button><button data-pick="p2" data-c="sera">세라</button></div>
+      </div>
+      <div class="row" id="diffRow"><button data-diff="0">쉬움</button><button data-diff="1">보통</button><button data-diff="2">어려움</button></div>
+      <div class="row"><button id="back">뒤로</button><button id="go" class="big main">대전 시작</button></div>
+    </div>
+    <div id="pause" class="ov" hidden>
+      <p>일시정지</p>
+      <div class="row"><button id="resume" class="big main">계속하기</button><button id="toSel">캐릭터 선택</button><button id="toTitle">타이틀</button></div>
+      <label class="chk"><input type="checkbox" id="tguard"> 연습 상대가 가드하기</label>
+    </div>
+    <div id="end" class="ov" hidden>
+      <p id="endMsg"></p>
+      <div class="row"><button id="again" class="big main">다시 하기</button><button id="toSel2">캐릭터 선택</button><button id="toTitle2">타이틀</button></div>
+    </div>
+  </div>
+
+  <div id="touch" aria-hidden="true">
+    <div class="dpad"><button data-k="u">▲</button><button data-k="l">◀</button><button data-k="r">▶</button><button data-k="d">▼</button></div>
+    <div class="acts"><button data-k="a">공격</button><button data-k="s">스킬</button><button data-k="dash">대시</button><button data-k="x">필살</button></div>
+  </div>
+
+  <section class="info">
+    <div>
+      <h2>조작법</h2>
+      <div class="keys">
+        <span class="h"></span><span class="h">1P</span><span class="h">2P</span>
+        <span>이동 · 점프</span><span><kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd></span><span><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd></span>
+        <span>가드 · 내려가기</span><span><kbd>S</kbd> · <kbd>S</kbd>+<kbd>W</kbd></span><span><kbd>↓</kbd> · <kbd>↓</kbd>+<kbd>↑</kbd></span>
+        <span>공격</span><span><kbd>J</kbd></span><span><kbd>Num1</kbd> <kbd>,</kbd></span>
+        <span>스킬</span><span><kbd>K</kbd></span><span><kbd>Num2</kbd> <kbd>.</kbd></span>
+        <span>필살기</span><span><kbd>L</kbd></span><span><kbd>Num3</kbd> <kbd>/</kbd></span>
+        <span>대시 · 회피</span><span><kbd>Shift</kbd></span><span><kbd>Num0</kbd> <kbd>R-Shift</kbd></span>
+      </div>
+      <p class="note">공중에서 한 번 더 점프할 수 있습니다. 공격이 맞으면 스킬이나 필살기로 끊고 이어갈 수 있어요. 필살기는 SP 게이지가 가득 찼을 때만 쓸 수 있습니다. 1P 모드에서는 방향키와 <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd><kbd>V</kbd>도 쓸 수 있고, 게임패드도 지원합니다. <kbd>Esc</kbd>를 누르면 일시정지합니다.</p>
+    </div>
+    <div>
+      <h2>기술표</h2>
+      <div id="moves"></div>
+    </div>
+  </section>
+</div>
+<script src="gfx.js"></script>
+<script src="rig.js"></script>
+<script src="moves.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
