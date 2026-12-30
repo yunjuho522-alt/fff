@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>아틀란티스 탐사 로봇</title>
-<meta name="claude:search" content="A playable 2D side-scrolling platformer prototype in Korean. A self-evolving AI robot explores the sunken ruins of Atlantis, shoots sea-creature machines, absorbs their attacks into slots, and evolves in energy, attack or adaptability. Turquoise water, marble ruins, keyboard and touch controls. Similar to Mega Man or a metroidvania sandbox.">
+<meta name="claude:search" content="A playable 2D side-scrolling platformer prototype in Korean. A self-evolving AI robot girl with bobbed hair and an oversized cat hoodie explores the sunken ruins of Atlantis, shoots sea-creature machines, absorbs their attacks into slots, triggers a short awakening, and raises energy, attack or agility on an evolution triangle. Turquoise water, marble ruins, keyboard and touch controls. Similar to Mega Man or a metroidvania sandbox.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gugi&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
@@ -25,6 +25,7 @@ button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 .bar i{display:block;height:12px;background:#06282fb0;border-radius:3px 9px 3px 9px;overflow:hidden}
 .bar b{display:block;height:100%;width:100%;transform-origin:0 50%;background:var(--red)}
 #enBar b{background:var(--mint)}
+#enBar i{position:relative}#enBar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(100% - 3px),#06282f 0) 0/20% 100%}
 #right{display:flex;gap:8px;pointer-events:auto}
 #right button{min-height:44px;padding:0 14px;background:#06282fc8;border-radius:4px 14px 4px 14px;font-weight:600;font-size:15px;white-space:nowrap}
 #evoBtn.ready{background:var(--red);color:#fff}
@@ -41,17 +42,20 @@ button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 #acts em{position:absolute;inset:0;background:#06282fd0;transform-origin:50% 100%;transform:scaleY(0)}
 #acts button.lock{color:#7fa9a8}
 #acts .nm{display:none}
+#acts button.hot{background:var(--red)}#acts button.hot em{background:#06282f90}
+#acts s{position:absolute;right:6px;top:7px;display:grid;gap:3px}#acts u{width:6px;height:6px;border-radius:50%;background:#8ff0dc40}#acts u.f{background:var(--sand)}
 #stick{position:absolute;left:20px;bottom:24px;width:132px;height:132px;border-radius:50%;background:#06282fa0;box-shadow:inset 0 0 0 2px #8ff0dc40;touch-action:none;display:none}
 #stick i{position:absolute;left:38px;top:38px;width:56px;height:56px;border-radius:50%;background:var(--sand)}
 .touch #stick{display:block}
 .touch #acts{display:grid;grid-template-columns:repeat(3,66px);gap:8px}
+.touch #acts button[data-a=awake]{grid-column:1/-1;width:auto;height:46px}.touch #acts [data-a=awake] svg{left:32%;top:8px}.touch #acts [data-a=awake] span{inset:12px 0 auto 12%}.touch #acts s{right:14px;top:20px;grid-auto-flow:column}
 .touch #acts button{width:66px;height:66px}
 .touch #acts svg{top:9px}
 .touch #acts kbd{display:none}.touch #acts .nm{display:inline}
-@media(orientation:portrait){.touch #stage{bottom:196px}.touch #acts{bottom:24px;right:14px}.touch #stick{bottom:32px;left:14px}}
+@media(orientation:portrait){.touch #stage{bottom:244px}.touch #acts{bottom:24px;right:14px}.touch #stick{bottom:48px;left:14px}}
 @media(max-width:760px){#acts button{width:52px;height:56px}#acts svg{top:5px}}
 @media(max-height:460px){#hint{top:12px;max-width:36vw;font-size:14px}#bars{width:min(var(--w,250px),28vw)}}
-@media(max-width:380px){#bars{width:38vw}#right button{padding:0 10px;font-size:14px}.touch #acts{grid-template-columns:repeat(3,60px);gap:6px}.touch #acts button{width:60px;height:62px}#stick{transform:scale(.9);transform-origin:0 100%}}
+@media(max-width:380px){#bars{width:38vw}#right button{padding:0 10px;font-size:14px}.touch #acts{grid-template-columns:repeat(3,60px);gap:6px}.touch #acts button:not([data-a=awake]){width:60px;height:62px}#stick{transform:scale(.9);transform-origin:0 100%}}
 
 /* 시작 화면 */
 #title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(20px,5vw,64px);background:linear-gradient(90deg,#0a333de8,#0a333d90 45%,#0a333d00 72%)}
@@ -72,15 +76,17 @@ button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 #evo header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
 #evo h2{margin:0;font:400 32px/1.1 Gugi,var(--body);color:var(--sand)}
 #evo header button,.util button{min-height:44px;padding:0 14px;background:#1c6a74;border-radius:4px 14px 4px 14px;font-weight:600;font-size:15px}
-.br{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 0;border-top:1px solid #8ff0dc38}
-.br h3{margin:0;font-size:20px;line-height:1.3;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
-.br p{margin:0;font-size:15px;line-height:1.5}
-.st{display:inline-flex;gap:5px}
-.st i{width:26px;height:10px;border-radius:2px 6px 2px 6px;background:#1c6a74}.st i.f{background:var(--red)}.st i.x{background:none;box-shadow:inset 0 0 0 1.5px #5fb5ad}
-.br>button{min-height:48px;min-width:108px;padding:0 16px;background:var(--red);color:#fff;font-weight:700;border-radius:5px 16px 5px 16px}
-.br>button:disabled{background:#1c6a74;color:#b5d6d1;cursor:default}
+.top{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:4px 20px;align-items:center;margin-bottom:10px}
+#tri{width:100%;display:block}#tri text{fill:var(--sand);font:600 16px var(--body)}#tri g{cursor:pointer;outline:none}#tri g:focus-visible circle+circle{stroke:#fff;stroke-width:5}
+.top p,.br p{margin:0 0 6px;font-size:15px;line-height:1.5}
+.br{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:10px 0;border-top:1px solid #8ff0dc38}
+.br h3{margin:0;font-size:18px;line-height:1.3;display:flex;justify-content:space-between}.br h3 span{color:var(--sand)}
+.br p{margin:0}
+.mt{position:relative;height:10px;margin:5px 0 7px;background:#06282f;border-radius:2px 8px 2px 8px}.mt b{display:block;height:100%;background:var(--red);border-radius:inherit}.mt i{position:absolute;top:-3px;width:3px;height:16px;margin-left:-1.5px;background:var(--sand)}
+.bt{display:grid;grid-template-columns:48px 72px;gap:6px}.bt button{min-height:46px;padding:0;background:var(--red);color:#fff;font-weight:700;border-radius:4px 14px 4px 14px;white-space:nowrap}
+.bt button:disabled{background:#1c6a74;color:#b5d6d1;cursor:default}
 .util{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:12px;border-top:1px solid #8ff0dc38;font-size:14px}
-@media(max-width:680px){#evoIn{grid-template-columns:minmax(0,1fr);gap:12px}#pv{height:150px;min-height:0}#evo{place-items:start center}.br{padding:10px 0}}
+@media(max-width:680px){#evoIn{grid-template-columns:minmax(0,1fr);gap:12px}#pv{height:150px;min-height:0}#evo{place-items:start center}.top{grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:4px 12px}.bt{grid-template-columns:64px}#tri text{font-size:21px}}
 </style>
 </head>
 <body>
@@ -100,7 +106,7 @@ button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
     <h1>아틀란티스</h1>
     <p>전쟁은 지구의 환경을 무차별적으로 파괴했다. 인류는 먼 옛날 사람이 살았다는 아틀란티스를 찾아냈고, 그곳이 다시 살 만한 땅인지 알아내기 위해 모든 기술을 모아 AI 로봇 하나를 만들었다.</p>
     <p>당신은 스스로 진화하는 그 로봇이다.</p>
-    <dl><dt>← → / A D</dt><dd>이동, ↑ ↓로 조준</dd><dt>Space</dt><dd>점프, 공중에서 한 번 더</dd><dt>J / L</dt><dd>사격 / 대시</dd><dt>U I / K / E</dt><dd>흡수한 공격 / 고유 스킬 / 진화</dd></dl>
+    <dl><dt>← → / A D</dt><dd>이동, ↑ ↓로 조준</dd><dt>Space</dt><dd>점프, 공중에서 한 번 더</dd><dt>J / L</dt><dd>사격 / 대시</dd><dt>U I / K</dt><dd>흡수한 공격 / 고유 스킬</dd><dt>Q / E</dt><dd>각성 / 진화</dd></dl>
     <button class="go" id="start">탐사 시작</button>
   </section>
   <section id="evo" hidden aria-label="진화">
@@ -108,9 +114,9 @@ button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
       <canvas id="pv" aria-label="로봇 미리보기"></canvas>
       <div>
         <header><h2>진화</h2><button id="evoX">돌아가기</button></header>
-        <p id="coreTx" style="margin:0 0 12px"></p>
+        <div class="top"><svg id="tri" viewBox="0 0 260 210" role="group" aria-label="진화 삼각형"></svg><div><p id="coreTx"></p><p>각성은 에너지 한 칸(20%)을 써서 8초 동안 공격력, 속도, 충전 속도를 올립니다.</p><p id="focTx"></p></div></div>
         <div id="brs"></div>
-        <div class="util"><span>시험용</span><button id="tCore">코어 3개 받기</button><button id="tReset">진화 초기화</button></div>
+        <div class="util"><span>시험용</span><button id="tCore">코어 10개 받기</button><button id="tReset">진화 초기화</button></div>
       </div>
     </div>
   </section>
