@@ -9,13 +9,13 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MID = 10, FINAL = 25;                                                  // 중간 각성, 최종 진화에 필요한 스탯
 const CORES = 2;                                                            // 적 하나가 떨어뜨리는 진화 코어 (코어 1개 = 스탯 1)
 const AWAKE = { cost: .2, time: 8, atk: 1.4, spd: 1.2, charge: 1.6, need: 3 }; // 각성: 에너지 한 칸(20%) 소비, 3번마다 스탯 +1
-const STAT = { en: 5, regen: .6, atk: .03, spd: .01 };                       // 스탯 1당 상승량
+const STAT = { en: 5, regen: .6, atk: .03, save: .02 };                       // 스탯 1당 상승량
 const MOVE = { run: 235, acc: 2600, air: 1700, grav: 1700, jump: 610, jump2: 530, dash: 580, dashT: .16, dashCd: .55 };
 const ENERGY = { max: 100, regen: 12 };
 const GUN = [{ dmg: 6, cd: .2, speed: 640, r: 4 }, { dmg: 9, cd: .17, speed: 720, r: 6 }];
 const CHARGE = { time: .65, dmg: 42, cost: 14 };                            // 에너지 중간 각성: 모아 쏘기
 const SKILL = { dmg: 45, time: .2, speed: 950, cd: 3 };                     // 공격력 중간 각성: 고유 스킬
-const SLOTS = [1, 2];                                                       // 민첩성 중간 각성 전 / 후 슬롯 수
+const SLOTS = [1, 2];                                                       // 적응성 중간 각성 전 / 후 슬롯 수
 // 적의 공격 = 흡수할 수 있는 공격
 const ABIL = {
   quake: { name: '지면 파동', from: '청동 게', col: '#ffa64a', cost: 22, icon: 'M3 25h24M15 5v12m-5-5 5 5 5-5M6 21l-3 4m21-4 3 4' },
@@ -26,7 +26,7 @@ const ABIL = {
 const BRANCH = [
   { k: 'e', name: '에너지', per: '에너지 최대치와 회복 속도', next: '작은 총이 조각난 긴 소총으로 변합니다. 사격을 길게 누르면 충전탄을 쏩니다.' },
   { k: 'a', name: '공격력', per: '모든 공격의 피해량', next: '고유 스킬 ‘공명 참격’을 얻습니다. 적을 베며 돌진하고 그동안 무적입니다.' },
-  { k: 'd', name: '민첩성', per: '이동 속도', next: '적의 공격을 담는 흡수 슬롯이 1개에서 2개로 늘어납니다.' }
+  { k: 'd', name: '적응성', per: '흡수한 공격의 에너지 절약', next: '적의 공격을 담는 흡수 슬롯이 1개에서 2개로 늘어납니다.' }
 ];
 
 /* ───────── 지형 ───────── */
@@ -42,7 +42,7 @@ const groundBelow = (x, y) => { let g = H; for (const s of solids) if (x > s.x &
 /* ───────── 상태 ───────── */
 const G = { mode: 'title', t: 0, stat: { e: 0, a: 0, d: 0 }, evo: { e: 0, a: 0, d: 0 }, focus: 'e', awkN: 0, cores: 0, slots: [null, null], step: 0, zoom: 1.75, shake: 0, stop: 0, evoT: 0, evoK: null };
 const P = { x: 330, y: 1000, w: 22, h: 46, vx: 0, vy: 0, face: 1, ground: true, hp: 100, en: 100, inv: 0, run: 0, aim: 0, jumps: 1, coyote: 0, dash: 0, dashCd: 0, gunCd: 0, charge: 0, skill: 0, skillCd: 0, slotCd: 0, dive: false, dead: 0, recoil: 0, drop: 0, sx: 1, sy: 0, hits: null, land: 0, awake: 0, raise: 0, armT: 0 };
-const maxEn = () => ENERGY.max + STAT.en * G.stat.e, atk = () => (1 + STAT.atk * G.stat.a) * (P.awake > 0 ? AWAKE.atk : 1), spd = () => (1 + STAT.spd * G.stat.d) * (P.awake > 0 ? AWAKE.spd : 1);
+const maxEn = () => ENERGY.max + STAT.en * G.stat.e, atk = () => (1 + STAT.atk * G.stat.a) * (P.awake > 0 ? AWAKE.atk : 1), spd = () => P.awake > 0 ? AWAKE.spd : 1, abCost = k => ABIL[k].cost * (1 - STAT.save * G.stat.d); // 적응성: 흡수한 공격의 에너지 소모 감소
 let foes = [], shots = [], parts = [], items = [], rings = [];
 const cam = { x: 0, y: 700, vw: 800, vh: 480 };
 const held = {}, edge = {}, stick = { x: 0, y: 0 };
@@ -107,10 +107,10 @@ function fire(big) {
 }
 // 흡수한 공격: 적이 쓰는 것과 같은 공격을 플레이어 편으로 발동
 function useAbility(i) {
-  const k = G.slots[i]; if (i >= SLOTS[G.evo.d]) return toast(`민첩성이 ${MID}이 되면 열리는 슬롯입니다`);
+  const k = G.slots[i]; if (i >= SLOTS[G.evo.d]) return toast(`적응성이 ${MID}이 되면 열리는 슬롯입니다`);
   if (!k) return toast('빈 슬롯입니다. 적을 쓰러뜨려 공격 조각을 얻으세요');
-  if (P.slotCd > 0) return; const A = ABIL[k]; if (P.en < A.cost) { toast('에너지가 부족합니다', 1.2); return tone(140, .12, 'square', .04); }
-  P.en -= A.cost; P.slotCd = .45; P.armT = .6; if (G.step === 1) G.step = 2;
+  if (P.slotCd > 0) return; const cost = abCost(k); if (P.en < cost) { toast('에너지가 부족합니다', 1.2); return tone(140, .12, 'square', .04); }
+  P.en -= cost; P.slotCd = .45; P.armT = .6; if (G.step === 1) G.step = 2;
   const c = chest();
   if (k === 'shock') discharge(P.x, P.y - 24, 125, 24, 1);
   if (k === 'spine') { const a = assist(P.aim); P.shotA = a; P.shotT = .2; for (let j = -3; j <= 3; j++) spine(c.x, c.y, a + j * .15, 480, 9, 1); tone(900, .14, 'triangle', .07, 300); }
@@ -501,7 +501,7 @@ function hud(dt) {
   set('awT', P.awake > 0 ? Math.ceil(P.awake / AWAKE.time * 40) / 40 : 0, v => { btn.awake.b.classList.toggle('hot', v > 0); btn.awake.e.style.transform = `scaleY(${v ? 1 - v : 0})`; });
   set('core', `진화 · 코어 ${G.cores}`, v => $('evoBtn').textContent = v); set('rdy', BRANCH.some(b => !G.evo[b.k] && G.stat[b.k] + G.cores >= MID), v => $('evoBtn').className = v ? 'ready' : '');
   for (const j of [0, 1]) { const open = j < SLOTS[G.evo.d], k = G.slots[j], B = btn['s' + (j + 1)]; set('s' + j, !open ? 'lock' : k || 'empty', v => { B.p.setAttribute('d', ABIL[v] ? ABIL[v].icon : IC[v]); B.b.style.color = ABIL[v] ? ABIL[v].col : ''; B.b.classList.toggle('lock', !ABIL[v]); B.b.setAttribute('aria-label', `흡수 ${j + 1}: ${ABIL[v] ? ABIL[v].name : open ? '비어 있음' : '잠김'}`); });
-    set('sc' + j, k && open && P.en < ABIL[k].cost ? 1 : 0, v => B.e.style.transform = `scaleY(${v * .75})`); }
+    set('sc' + j, k && open && P.en < abCost(k) ? 1 : 0, v => B.e.style.transform = `scaleY(${v * .75})`); }
   set('sk', G.evo.a, v => { btn.skill.p.setAttribute('d', v ? IC.skill : IC.lock); btn.skill.b.classList.toggle('lock', !v); }); set('gun', G.evo.e, v => btn.shoot.p.setAttribute('d', IC['shoot' + v]));
   set('skc', Math.round(clamp(P.skillCd / SKILL.cd, 0, 1) * 40) / 40, v => btn.skill.e.style.transform = `scaleY(${v})`);
   for (const [a] of ACTS) set('on' + a, !!held[a], v => btn[a].b.classList.toggle('on', v));
@@ -521,7 +521,7 @@ function renderEvo() {
     BRANCH.map(b => { const [x, y] = VX[b.k], on = G.focus === b.k; return `<g data-k="${b.k}" tabindex="0" role="button" aria-pressed="${on}" aria-label="각성 방향 ${b.name}"><circle cx="${x}" cy="${y}" r="24" fill="transparent"/><circle cx="${x}" cy="${y}" r="9" fill="${on ? '#f0512d' : '#0a333d'}" stroke="#f0e2c0" stroke-width="3"/><text x="${x}" y="${b.k === 'e' ? y - 17 : y + 28}" text-anchor="middle">「${b.name}」</text></g>`; }).join('');
   for (const g of $('tri').querySelectorAll('g')) { const f = () => { G.focus = g.dataset.k; renderEvo(); $('tri').querySelector(`[data-k=${G.focus}]`).focus({ preventScroll: true }); }; g.onclick = f; g.onkeydown = e => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); f(); } }; }
   $('focTx').textContent = `각성 ${AWAKE.need}번마다 ${BRANCH.find(b => b.k === G.focus).name}이 영구히 1 오릅니다 (지금 ${G.awkN}번). 꼭짓점을 누르면 방향이 바뀝니다.`.replace('에너지이', '에너지가');
-  $('brs').innerHTML = BRANCH.map(b => { const v = G.stat[b.k], goal = v < MID ? MID : FINAL, no = !G.cores || v >= FINAL ? 'disabled' : ''; return `<div class="br" data-k="${b.k}"><div><h3>${b.name} <span>${v} / ${FINAL}</span></h3><div class="mt" role="img" aria-label="${FINAL} 중 ${v}"><b style="width:${v / FINAL * 100}%"></b><i style="left:${MID / FINAL * 100}%"></i></div><p>${v < MID ? `<strong>${MID} 중간 각성:</strong> ${b.next}` : `중간 각성 완료. ${b.per}가 계속 오릅니다. ${FINAL} 최종 진화 효과는 아직 정해지지 않았습니다.`.replace('피해량가', '피해량이')}</p></div><div class="bt"><button ${no} data-n="1">+1</button><button ${no} data-n="${goal - v}">${v >= FINAL ? '최대' : goal + '까지'}</button></div></div>`; }).join('');
+  $('brs').innerHTML = BRANCH.map(b => { const v = G.stat[b.k], goal = v < MID ? MID : FINAL, no = !G.cores || v >= FINAL ? 'disabled' : ''; return `<div class="br" data-k="${b.k}"><div><h3>${b.name} <span>${v} / ${FINAL}</span></h3><div class="mt" role="img" aria-label="${FINAL} 중 ${v}"><b style="width:${v / FINAL * 100}%"></b><i style="left:${MID / FINAL * 100}%"></i></div><p>${v < MID ? `<strong>${MID} 중간 각성:</strong> ${b.next}` : `중간 각성 완료. ${b.per} 효과가 계속 커집니다. ${FINAL} 최종 진화 효과는 아직 정해지지 않았습니다.`}</p></div><div class="bt"><button ${no} data-n="1">+1</button><button ${no} data-n="${goal - v}">${v >= FINAL ? '최대' : goal + '까지'}</button></div></div>`; }).join('');
   for (const d of $('brs').children) { const k = d.dataset.k; d.onpointerenter = e => { if (e.pointerType === 'mouse') pvK = k; }; d.onpointerleave = () => pvK = null; for (const b of d.querySelectorAll('button')) b.onclick = () => invest(k, +b.dataset.n); }
 }
 function drawPreview() {
