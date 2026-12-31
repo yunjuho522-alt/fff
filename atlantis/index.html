@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>아틀란티스 탐사 로봇</title>
-<meta name="claude:search" content="A playable 2D side-scrolling platformer prototype in Korean. A self-evolving AI robot girl with bobbed hair and an oversized cat hoodie explores the sunken ruins of Atlantis, shoots sea-creature machines, absorbs their attacks into slots, triggers a short awakening, and raises energy, attack or adaptability on an evolution triangle. Turquoise water, marble ruins, keyboard and touch controls. Similar to Mega Man or a metroidvania sandbox.">
+<meta name="claude:search" content="A playable 2D side-scrolling platformer prototype in Korean. A self-evolving AI robot girl with bobbed hair and an oversized cat hoodie explores the sunken ruins of Atlantis, shoots sea-creature machines, absorbs their attacks into slots, triggers a short awakening, and raises energy, attack or adaptability on an evolution triangle. Pixel art with turquoise water, marble ruins, keyboard and touch controls. Similar to Mega Man or a metroidvania sandbox.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gugi&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
-:root{--deep:#0a333d;--sea:#14525c;--foam:#e9f7ee;--sand:#f0e2c0;--red:#f0512d;--mint:#8ff0dc;--body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+:root{--deep:#0a333d;--sea:#14525c;--foam:#e9f7ee;--sand:#f0e2c0;--red:#f0512d;--mint:#8ff0dc;--cut:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));--body:Galmuri14,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@font-face{font-family:Galmuri14;src:url(Galmuri14.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Galmuri11;src:url(Galmuri11.woff2) format("woff2");font-display:swap}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;word-break:keep-all;color-scheme:dark;background:var(--deep);color:var(--foam);font:16px/1.55 var(--body);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;word-break:keep-all;color-scheme:dark;background:var(--deep);color:var(--foam);font:15px/1.6 var(--body);font-synthesis:none;-webkit-font-smoothing:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
@@ -21,24 +22,24 @@ button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 /* 상태 표시 */
 #hud{position:absolute;inset:14px 16px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
 #bars{width:min(var(--w,250px),48vw);display:grid;gap:6px}
-.bar{display:grid;grid-template-columns:3.4em 1fr;align-items:center;font-size:14px;font-weight:600;text-shadow:0 1px 3px #06282f}
-.bar i{display:block;height:12px;background:#06282fb0;border-radius:3px 9px 3px 9px;overflow:hidden}
+.bar{display:grid;grid-template-columns:3.4em 1fr;align-items:center;font-size:15px;font-weight:600;text-shadow:0 1px 3px #06282f}
+.bar i{display:block;height:12px;background:#06282fb0;clip-path:var(--cut);overflow:hidden}
 .bar b{display:block;height:100%;width:100%;transform-origin:0 50%;background:var(--red)}
 #enBar b{background:var(--mint)}
 #enBar i{position:relative}#enBar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(100% - 3px),#06282f 0) 0/20% 100%}
 #right{display:flex;gap:8px;pointer-events:auto}
-#right button{min-height:44px;padding:0 14px;background:#06282fc8;border-radius:4px 14px 4px 14px;font-weight:600;font-size:15px;white-space:nowrap}
+#right button{min-height:44px;padding:0 14px;background:#06282fc8;clip-path:var(--cut);font-weight:600;font-size:15px;white-space:nowrap}
 #evoBtn.ready{background:var(--red);color:#fff}
-#hint{position:absolute;top:82px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(560px,92vw);padding:7px 16px;text-align:center;background:#06282fc8;border-radius:4px 14px 4px 14px;font-size:15px;pointer-events:none;text-wrap:balance}
+#hint{position:absolute;top:82px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(560px,92vw);padding:7px 16px;text-align:center;background:#06282fc8;clip-path:var(--cut);font-size:15px;pointer-events:none;text-wrap:balance}
 #hint.pop{background:var(--sand);color:#2a2416;font-weight:600}
 
 /* 행동 버튼: 데스크톱에서는 안내판, 터치에서는 실제 버튼 */
 #acts{position:absolute;right:16px;bottom:16px;display:flex;gap:6px}
-#acts button{position:relative;width:62px;height:62px;padding:0;background:#06282fc8;border-radius:5px 16px 5px 16px;overflow:hidden;touch-action:none}
+#acts button{position:relative;width:62px;height:62px;padding:0;background:#06282fc8;clip-path:var(--cut);overflow:hidden;touch-action:none}
 #acts button.on{background:#1f7480}
-#acts svg{position:absolute;left:50%;top:7px;width:30px;height:30px;margin-left:-15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#acts canvas{position:absolute;left:50%;top:7px;width:30px;height:30px;margin-left:-15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #acts span{position:absolute;inset:auto 0 4px;font-size:13px;line-height:1.3;text-align:center}
-#acts kbd{font:700 13px/1 var(--body);color:var(--sand)}
+#acts kbd{font:15px/1 var(--body);color:var(--sand)}
 #acts em{position:absolute;inset:0;background:#06282fd0;transform-origin:50% 100%;transform:scaleY(0)}
 #acts button.lock{color:#7fa9a8}
 #acts .nm{display:none}
@@ -48,23 +49,23 @@ button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 #stick i{position:absolute;left:38px;top:38px;width:56px;height:56px;border-radius:50%;background:var(--sand)}
 .touch #stick{display:block}
 .touch #acts{display:grid;grid-template-columns:repeat(3,66px);gap:8px}
-.touch #acts button[data-a=awake]{grid-column:1/-1;width:auto;height:46px}.touch #acts [data-a=awake] svg{left:32%;top:8px}.touch #acts [data-a=awake] span{inset:12px 0 auto 12%}.touch #acts s{right:14px;top:20px;grid-auto-flow:column}
+.touch #acts button[data-a=awake]{grid-column:1/-1;width:auto;height:46px}.touch #acts [data-a=awake] canvas{left:32%;top:8px}.touch #acts [data-a=awake] span{inset:12px 0 auto 12%}.touch #acts s{right:14px;top:20px;grid-auto-flow:column}
 .touch #acts button{width:66px;height:66px}
-.touch #acts svg{top:9px}
+.touch #acts canvas{top:9px}
 .touch #acts kbd{display:none}.touch #acts .nm{display:inline}
 @media(orientation:portrait){.touch #stage{bottom:244px}.touch #acts{bottom:24px;right:14px}.touch #stick{bottom:48px;left:14px}}
-@media(max-width:760px){#acts button{width:52px;height:56px}#acts svg{top:5px}}
-@media(max-height:460px){#hint{top:12px;max-width:36vw;font-size:14px}#bars{width:min(var(--w,250px),28vw)}}
-@media(max-width:380px){#bars{width:38vw}#right button{padding:0 10px;font-size:14px}.touch #acts{grid-template-columns:repeat(3,60px);gap:6px}.touch #acts button:not([data-a=awake]){width:60px;height:62px}#stick{transform:scale(.9);transform-origin:0 100%}}
+@media(max-width:760px){#acts button{width:52px;height:56px}#acts canvas{top:5px}}
+@media(max-height:460px){#hint{top:12px;max-width:36vw;font-size:15px}#bars{width:min(var(--w,250px),28vw)}}
+@media(max-width:380px){#bars{width:38vw}#right button{padding:0 10px;font-size:15px}.touch #acts{grid-template-columns:repeat(3,60px);gap:6px}.touch #acts button:not([data-a=awake]){width:60px;height:62px}#stick{transform:scale(.9);transform-origin:0 100%}}
 
 /* 시작 화면 */
 #title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(20px,5vw,64px);background:linear-gradient(90deg,#0a333de8,#0a333d90 45%,#0a333d00 72%)}
-#title h1{margin:0 0 14px;font:400 clamp(36px,6.4vw,52px)/1.08 Gugi,var(--body);color:var(--sand)}
+#title h1{margin:0 0 14px;font:45px/1.15 var(--body);color:var(--sand);text-shadow:3px 0 0 var(--sand),0 6px 0 #a3452c,3px 6px 0 #a3452c}
 #title p{margin:0 0 12px;max-width:27em;text-wrap:pretty}
 #title dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:4px 0 20px;font-size:15px}
 #title dt{font-weight:700;color:var(--sand)}#title dd{margin:0}
 .touch #title dl{display:none}
-.go{min-height:50px;padding:0 28px;background:var(--red);color:#fff;font-weight:700;font-size:18px;border-radius:5px 18px 5px 18px}
+.go{min-height:50px;padding:0 28px;background:var(--red);color:#fff;font-weight:700;font-size:15px;clip-path:var(--cut)}
 .go:hover{background:#ff6641}
 @media(orientation:portrait){#title{background:linear-gradient(0deg,#0a333df5 30%,#0a333db0 58%,#0a333d00 78%)}}
 @media(max-height:460px){#title dl{display:none}#title p{font-size:15px;margin-bottom:8px}}
@@ -72,21 +73,37 @@ button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 /* 진화 화면 */
 #evo{position:absolute;inset:0;background:#0a333df0;overflow:auto;display:grid;place-items:center;padding:16px}
 #evoIn{width:min(980px,100%);display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:stretch}
-#pv{width:100%;height:100%;min-height:200px;display:block;background:linear-gradient(#5cbcae,#1c6a74);border-radius:8px 40px 8px 40px}
+#pv{width:100%;height:100%;min-height:200px;display:block;background:linear-gradient(#5cbcae,#1c6a74);clip-path:var(--cut)}
 #evo header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
-#evo h2{margin:0;font:400 32px/1.1 Gugi,var(--body);color:var(--sand)}
-#evo header button,.util button{min-height:44px;padding:0 14px;background:#1c6a74;border-radius:4px 14px 4px 14px;font-weight:600;font-size:15px}
+#evo h2{margin:0;font:30px/1.2 var(--body);color:var(--sand);text-shadow:2px 0 0 var(--sand)}
+#evo header button,.util button{min-height:44px;padding:0 14px;background:#1c6a74;clip-path:var(--cut);font-weight:600;font-size:15px}
 .top{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:4px 20px;align-items:center;margin-bottom:10px}
-#tri{width:100%;display:block}#tri text{fill:var(--sand);font:600 16px var(--body)}#tri g{cursor:pointer;outline:none}#tri g:focus-visible circle+circle{stroke:#fff;stroke-width:5}
+#tri{width:100%;display:block}#tri text{fill:var(--sand);font:15px var(--body)}#tri g{cursor:pointer;outline:none}#tri g:focus-visible rect+rect{stroke:#fff;stroke-width:5}
 .top p,.br p{margin:0 0 6px;font-size:15px;line-height:1.5}
 .br{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:10px 0;border-top:1px solid #8ff0dc38}
-.br h3{margin:0;font-size:18px;line-height:1.3;display:flex;justify-content:space-between}.br h3 span{color:var(--sand)}
+.br h3{margin:0;font-size:15px;line-height:1.3;display:flex;justify-content:space-between}.br h3 span{color:var(--sand)}
 .br p{margin:0}
-.mt{position:relative;height:10px;margin:5px 0 7px;background:#06282f;border-radius:2px 8px 2px 8px}.mt b{display:block;height:100%;background:var(--red);border-radius:inherit}.mt i{position:absolute;top:-3px;width:3px;height:16px;margin-left:-1.5px;background:var(--sand)}
-.bt{display:grid;grid-template-columns:48px 72px;gap:6px}.bt button{min-height:46px;padding:0;background:var(--red);color:#fff;font-weight:700;border-radius:4px 14px 4px 14px;white-space:nowrap}
+.mt{position:relative;height:10px;margin:5px 0 7px;background:#06282f;clip-path:var(--cut)}.mt b{display:block;height:100%;background:var(--red);border-radius:inherit}.mt i{position:absolute;top:-3px;width:3px;height:16px;margin-left:-1.5px;background:var(--sand)}
+.bt{display:grid;grid-template-columns:48px 72px;gap:6px}.bt button{min-height:46px;padding:0;background:var(--red);color:#fff;font-weight:700;clip-path:var(--cut);white-space:nowrap}
 .bt button:disabled{background:#1c6a74;color:#b5d6d1;cursor:default}
-.util{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:12px;border-top:1px solid #8ff0dc38;font-size:14px}
-@media(max-width:680px){#evoIn{grid-template-columns:minmax(0,1fr);gap:12px}#pv{height:150px;min-height:0}#evo{place-items:start center}.top{grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:4px 12px}.bt{grid-template-columns:64px}#tri text{font-size:21px}}
+.util{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:12px;border-top:1px solid #8ff0dc38;font-size:15px}
+@media(max-width:680px){#evoIn{grid-template-columns:minmax(0,1fr);gap:12px}#pv{height:150px;min-height:0}#evo{place-items:start center}.top{grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:4px 12px}.bt{grid-template-columns:64px}#tri text{font-size:22px}}
+
+/* 도트 화면용 마감 */
+canvas{image-rendering:pixelated}
+button:focus-visible{outline:0;box-shadow:inset 0 0 0 4px var(--sand)!important}
+.go,.bt button,.util button,#evo header button,#right button,#acts button{box-shadow:inset 0 -4px 0 #0000003d,inset 0 4px 0 #ffffff24}
+.bar{text-shadow:none;color:#0a333d}
+.bar i{clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px));height:14px;background:#142630;padding:2px}
+.bar b{box-shadow:inset 0 3px 0 #ffffff5c,inset 0 -3px 0 #00000030}
+#acts canvas{width:32px;height:32px;margin-left:-16px;top:7px}#acts u{border-radius:0}
+#stick,#stick i{border-radius:0;clip-path:polygon(28% 0,72% 0,72% 6%,86% 6%,86% 14%,94% 14%,94% 28%,100% 28%,100% 72%,94% 72%,94% 86%,86% 86%,86% 94%,72% 94%,72% 100%,28% 100%,28% 94%,14% 94%,14% 86%,6% 86%,6% 72%,0 72%,0 28%,6% 28%,6% 14%,14% 14%,14% 6%,28% 6%)}
+#stick{box-shadow:none}#stick i{box-shadow:inset 0 -6px 0 #c6aa77,inset 0 6px 0 #fff6da}
+.mt{height:12px;clip-path:none}.mt b{border-radius:0;box-shadow:inset 0 3px 0 #ffffff50}.mt i{top:-3px;height:18px;width:4px;margin-left:-2px}
+#tri{shape-rendering:crispEdges}
+strong,b,h1,h2,h3,button{font-synthesis:none}
+.br h3{color:var(--sand)}#acts button{background:#0a2e38e8}
+@media(max-width:480px){#bars{width:40vw}#hud{inset:14px 10px auto;gap:6px}#right{gap:6px}#right button{padding:0 9px}}
 </style>
 </head>
 <body>
@@ -114,7 +131,7 @@ button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
       <canvas id="pv" aria-label="로봇 미리보기"></canvas>
       <div>
         <header><h2>진화</h2><button id="evoX">돌아가기</button></header>
-        <div class="top"><svg id="tri" viewBox="0 0 260 210" role="group" aria-label="진화 삼각형"></svg><div><p id="coreTx"></p><p>각성은 에너지 한 칸(20%)을 써서 8초 동안 공격력, 속도, 충전 속도를 올립니다.</p><p id="focTx"></p></div></div>
+        <div class="top"><svg id="tri" viewBox="-10 -14 280 230" role="group" aria-label="진화 삼각형"></svg><div><p id="coreTx"></p><p>각성은 에너지 한 칸(20%)을 써서 8초 동안 공격력, 속도, 충전 속도를 올립니다.</p><p id="focTx"></p></div></div>
         <div id="brs"></div>
         <div class="util"><span>시험용</span><button id="tCore">코어 10개 받기</button><button id="tReset">진화 초기화</button></div>
       </div>
